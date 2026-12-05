@@ -1,6 +1,6 @@
 module asteroids
 
-go 1.22
+go 1.27
 
 require (
 	github.com/hajimehoshi/ebiten/v2 v2.7.4

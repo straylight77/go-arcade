@@ -8,7 +8,7 @@ import (
 
 const (
 	// Ticks to pause on each transitional screen before continuing.
-	deadPauseTicks      = 120
+	deadPauseTicks       = 120
 	levelClearPauseTicks = 150
 )
 
@@ -23,11 +23,11 @@ type Game struct {
 	asteroids []*Asteroid
 	particles *ParticleSystem
 
-	score        int
-	level        int
-	lives        int
+	score         int
+	level         int
+	lives         int
 	nextExtraLife int // score threshold for the next bonus life
-	fireCooldown int  // ticks until the ship may fire again
+	fireCooldown  int // ticks until the ship may fire again
 
 	// fireCooldown is per-game, not per-ship, so rapid re-presses don't bypass it.
 }
@@ -128,7 +128,7 @@ func (g *Game) goPlayerDead() {
 	g.state = StatePlayerDead
 	g.pauseTick = deadPauseTicks
 	g.particles.Explode(g.ship.Pos, 40)
-	g.ship.Dead = true
+	g.ship.Alive = false
 }
 
 func (g *Game) goGameOver() {

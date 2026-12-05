@@ -8,11 +8,7 @@ import (
 
 // Ship is the player-controlled spacecraft.
 type Ship struct {
-	Pos      Vec2
-	Vel      Vec2
-	Angle    float64 // radians; 0 = pointing right
-	Radius   float64
-	Dead     bool
+	Body
 	Invincible    int // countdown ticks of spawn-protection
 	thrusterFrame int // alternates for the thruster animation
 }
@@ -23,6 +19,7 @@ func NewShip() *Ship {
 		Pos:    Vec2{ScreenWidth / 2, ScreenHeight / 2},
 		Angle:  -math.Pi / 2, // point upward initially
 		Radius: 14,
+		Alive:  true,
 	}
 }
 
@@ -31,14 +28,14 @@ func (s *Ship) Respawn() {
 	s.Pos = Vec2{ScreenWidth / 2, ScreenHeight / 2}
 	s.Vel = Vec2{}
 	s.Angle = -math.Pi / 2
-	s.Dead = false
+	s.Alive = true
 	s.Invincible = ShipInvincibleTicks
 }
 
 // Update advances ship physics and reads player input.
 // Returns a new Bullet if the player fires, or nil.
 func (s *Ship) Update() *Bullet {
-	if s.Dead {
+	if !s.Alive {
 		return nil
 	}
 
@@ -67,8 +64,9 @@ func (s *Ship) Update() *Bullet {
 	s.Vel = s.Vel.Scale(ShipDrag)
 
 	// --- Position ---
-	s.Pos.X = wrap(s.Pos.X+s.Vel.X, ScreenWidth)
-	s.Pos.Y = wrap(s.Pos.Y+s.Vel.Y, ScreenHeight)
+	s.Body.Tick()
+	//s.Pos.X = wrap(s.Pos.X+s.Vel.X, ScreenWidth)
+	//s.Pos.Y = wrap(s.Pos.Y+s.Vel.Y, ScreenHeight)
 
 	// --- Invincibility countdown ---
 	if s.Invincible > 0 {
@@ -89,7 +87,7 @@ func (s *Ship) Update() *Bullet {
 
 // Draw renders the ship sprite, blinking when invincible.
 func (s *Ship) Draw(screen *ebiten.Image, assets *Assets) {
-	if s.Dead {
+	if !s.Alive {
 		return
 	}
 	// Blink every 6 ticks while invincible.
@@ -104,17 +102,10 @@ func (s *Ship) Draw(screen *ebiten.Image, assets *Assets) {
 		sprite = assets.ShipOn
 	}
 
-	w, h := sprite.Bounds().Dx(), sprite.Bounds().Dy()
-
-	op := &ebiten.DrawImageOptions{}
-	// Pivot around the sprite centre.
-	op.GeoM.Translate(-float64(w)/2, -float64(h)/2)
-	op.GeoM.Rotate(s.Angle)
-	op.GeoM.Translate(s.Pos.X, s.Pos.Y)
-	screen.DrawImage(sprite, op)
+	s.DrawSprite(screen, sprite)
 }
 
 // IsVulnerable returns true when the ship can be hit.
 func (s *Ship) IsVulnerable() bool {
-	return !s.Dead && s.Invincible == 0
+	return s.Alive && s.Invincible == 0
 }
