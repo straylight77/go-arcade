@@ -8,9 +8,9 @@ const (
 
 	// Ship physics
 	ShipRotateSpeed = 0.065 // radians per tick
-	ShipThrust      = 0.18
+	ShipThrust      = 0.08
 	ShipMaxSpeed    = 7.0
-	ShipDrag        = 0.985
+	ShipDrag        = 0.993
 
 	// Ship sprite dimensions (matches small_ship_*.png)
 	ShipSpriteW = 48
@@ -35,7 +35,7 @@ const (
 	AsteroidRadiusSmall  = 12.0
 
 	// How many large asteroids start on level 1
-	BaseAsteroidCount = 3
+	BaseAsteroidCount = 2
 
 	// Score values
 	ScoreLarge  = 20
@@ -98,7 +98,7 @@ type GameState int
 const (
 	StateTitleScreen GameState = iota
 	StatePlaying
-	StatePlayerDead  // brief pause before respawn
+	StatePlayerDead // brief pause before respawn
 	StateGameOver
-	StateLevelClear  // brief fanfare before next level
+	StateLevelClear // brief fanfare before next level
 )

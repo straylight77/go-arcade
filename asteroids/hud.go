@@ -28,7 +28,7 @@ func DrawHUD(screen *ebiten.Image, assets *Assets, score, level, lives int) {
 	text.Draw(screen, lvlStr, assets.FontMedium, cx, 36, white)
 
 	// Life icons — top-right row of small ship sprites
-	for i := range lives {
+	for i := range lives - 1 {
 		drawLifeIcon(screen, assets, ScreenWidth-hudPadding-i*(lifeIconSize*2+4))
 	}
 }
