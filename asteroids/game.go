@@ -133,12 +133,18 @@ func (g *Game) startLevel() {
 func (g *Game) goLevelClear() {
 	g.state = StateLevelClear
 	g.pauseTick = levelClearPauseTicks
+	g.bullets = nil
+	g.ship.Reset()
 }
 
 func (g *Game) goPlayerDead() {
 	g.state = StatePlayerDead
 	g.pauseTick = deadPauseTicks
-	g.particles.Explode(g.ship.Pos, 40)
+	if g.lives <= 1 {
+		g.particles.Explode(g.ship.Pos, 200, 80, 2.0) // bigger, longer when game over
+	} else {
+		g.particles.Explode(g.ship.Pos, 100, 100, 0.75)
+	}
 	g.ship.Alive = false
 }
 
@@ -191,7 +197,7 @@ func (g *Game) updatePlaying() {
 	}
 
 	// Level complete when all asteroids are gone.
-	if len(g.asteroids) == 0 {
+	if len(g.asteroids) == 0 && g.particles.Count() == 0 {
 		g.level++
 		g.goLevelClear()
 	}
@@ -248,7 +254,7 @@ func (g *Game) checkBulletAsteroidCollisions() {
 		for _, b := range g.bullets {
 			if circles(b.Pos, 4, a.Pos, a.Radius) {
 				hit = true
-				g.particles.Explode(a.Pos, particleCount(a.Size))
+				g.particles.Explode(a.Pos, particleCount(a.Size), 200, a.explosionTTL())
 				g.addScore(a.Score())
 			} else {
 				remainingBullets = append(remainingBullets, b)

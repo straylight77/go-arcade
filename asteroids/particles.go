@@ -20,15 +20,17 @@ type ParticleSystem struct {
 	particles []*Particle
 }
 
-// Explode spawns count debris particles centred at pos.
-func (ps *ParticleSystem) Explode(pos Vec2, count int) {
-	for range count {
-		angle := rand.Float64() * math.Pi * 2
-		speed := rand.Float64()*3 + 0.5
-		life := rand.Intn(25) + 20
+// Explode spawns count debris particles at pos in an evenly spaced ring.
+// baseSpeed is px/second and baseLife is seconds; each is jittered 0.2–1.8x.
+func (ps *ParticleSystem) Explode(pos Vec2, count int, baseSpeed, baseLife float64) {
+	for i := range count {
+		angle := float64(i) / float64(count) * 2 * math.Pi // even ring
+		speed := baseSpeed / 60 * (0.2 + rand.Float64()*1.6)
+		life := max(int(baseLife*60*(0.2+rand.Float64()*1.6)), 1)
 		ps.particles = append(ps.particles, &Particle{
 			Pos:      pos,
 			Vel:      Vec2{math.Cos(angle) * speed, math.Sin(angle) * speed},
+			Angle:    angle,
 			Lifetime: life,
 			MaxLife:  life,
 		})
@@ -40,7 +42,6 @@ func (ps *ParticleSystem) Update() {
 	var live []*Particle
 	for _, p := range ps.particles {
 		p.Tick()
-		p.Vel = p.Vel.Scale(0.95)
 		p.Lifetime--
 		if p.Lifetime > 0 {
 			live = append(live, p)
@@ -60,4 +61,8 @@ func (ps *ParticleSystem) Draw(screen *ebiten.Image, assets *ebiten.Image) {
 		alpha := a * a // fade away smoothly
 		p.drawSprite(screen, assets, alpha)
 	}
+}
+
+func (ps *ParticleSystem) Count() int {
+	return len(ps.particles)
 }

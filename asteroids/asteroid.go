@@ -113,6 +113,11 @@ func (a *Asteroid) Split() []*Asteroid {
 
 // --- helpers -----------------------------------------------------------------
 
+// explosionTTL is the base particle lifetime in seconds; big rocks linger longer.
+func (a *Asteroid) explosionTTL() float64 {
+	return 0.1*float64(3-int(a.Size)) + 0.15
+}
+
 func (a *Asteroid) sprite(assets *Assets) *ebiten.Image {
 	switch a.Size {
 	case AsteroidLarge:

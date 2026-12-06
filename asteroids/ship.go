@@ -23,11 +23,15 @@ func NewShip() *Ship {
 	}
 }
 
-// Respawn resets the ship to the centre with invincibility.
-func (s *Ship) Respawn() {
+func (s *Ship) Reset() {
 	s.Pos = Vec2{ScreenWidth / 2, ScreenHeight / 2}
 	s.Vel = Vec2{}
 	s.Angle = -math.Pi / 2
+}
+
+// Respawn resets the ship to the centre with invincibility.
+func (s *Ship) Respawn() {
+	s.Reset()
 	s.Alive = true
 	s.Invincible = ShipInvincibleTicks
 }
