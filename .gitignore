@@ -1,0 +1,5 @@
+# Compiled game binary
+asteroids/asteroids
+
+# Go test binaries
+*.test
