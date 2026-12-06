@@ -57,7 +57,6 @@ func NewGame() *Game {
 
 // Update is called every tick (60 Hz by default).
 func (g *Game) Update() error {
-	updateInput()
 
 	// ---- Do updates that are common to all states ----
 	// Asteroids.
@@ -110,13 +109,16 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	// ---- Handle state specific drawing ----
 	switch g.state {
 	case StateTitleScreen:
-		g.drawTitle(screen)
+		DrawTitleScreen(screen, g.assets)
 	case StatePlaying, StatePlayerDead:
-		g.drawPlaying(screen)
+		g.ship.Draw(screen, g.assets)
+		DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 	case StateGameOver:
-		g.drawGameOver(screen)
+		DrawGameOver(screen, g.assets, g.score)
+		DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 	case StateLevelClear:
-		g.drawPlaying(screen)
+		g.ship.Draw(screen, g.assets)
+		DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 		DrawLevelClear(screen, g.assets, g.level)
 	}
 }
@@ -294,25 +296,6 @@ func (g *Game) addScore(pts int) {
 		g.lives++
 		g.nextExtraLife += ExtraLifeInterval
 	}
-}
-
-// ---------- draw helpers -----------------------------------------------------
-
-// todo: move these into Draw()
-func (g *Game) drawTitle(screen *ebiten.Image) {
-	DrawTitleScreen(screen, g.assets)
-}
-
-// todo: move these into Draw()
-func (g *Game) drawPlaying(screen *ebiten.Image) {
-	g.ship.Draw(screen, g.assets)
-	DrawHUD(screen, g.assets, g.score, g.level, g.lives)
-}
-
-// todo: move these into Draw()
-func (g *Game) drawGameOver(screen *ebiten.Image) {
-	DrawGameOver(screen, g.assets, g.score)
-	DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 }
 
 func particleCount(size AsteroidSize) int {
