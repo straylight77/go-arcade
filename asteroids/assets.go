@@ -72,7 +72,7 @@ func LoadAssets() *Assets {
 		log.Fatal("parse font:", err)
 	}
 
-	a.FontLarge = mustNewFace(tt, 48)
+	a.FontLarge = mustNewFace(tt, 108)
 	a.FontMedium = mustNewFace(tt, 28)
 	a.FontSmall = mustNewFace(tt, 18)
 

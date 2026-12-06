@@ -1,8 +1,8 @@
 package main
 
 const (
-	ScreenWidth  = 1024
-	ScreenHeight = 768
+	ScreenWidth  = 800 //1024
+	ScreenHeight = 600 //768
 
 	// Ship physics
 	ShipRotateSpeed = 0.065 // radians per tick
@@ -15,7 +15,7 @@ const (
 	ShipSpriteH = 32
 
 	// How many ticks between shots
-	ShipFireCooldown = 15
+	ShipFireCooldown = 25
 
 	// Ticks of invincibility after spawning
 	ShipInvincibleTicks = 180
@@ -33,7 +33,7 @@ const (
 	AsteroidRadiusSmall  = 12.0
 
 	// How many large asteroids start on level 1
-	BaseAsteroidCount = 2
+	BaseAsteroidCount = 1
 
 	// Score values
 	ScoreLarge  = 20

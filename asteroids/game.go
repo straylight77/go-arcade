@@ -8,8 +8,8 @@ import (
 
 const (
 	// Ticks to pause on each transitional screen before continuing.
-	deadPauseTicks       = 120
-	levelClearPauseTicks = 150
+	deadPauseTicks       = 120 // 2 sec
+	levelClearPauseTicks = 180 // 3 sec
 )
 
 // GameState is the top-level state machine for the game loop.
@@ -20,7 +20,7 @@ const (
 	StatePlaying
 	StatePlayerDead // brief pause before respawn
 	StateGameOver
-	StateLevelClear // brief fanfare before next level
+	StateLevelClear // brief pause before next level
 )
 
 // Game holds all mutable game state and implements ebiten.Game.
@@ -59,6 +59,23 @@ func NewGame() *Game {
 func (g *Game) Update() error {
 	updateInput()
 
+	// ---- Do updates that are common to all states ----
+	// Asteroids.
+	for _, a := range g.asteroids {
+		a.Update()
+	}
+	// Bullets.
+	var liveBullets []*Bullet
+	for _, b := range g.bullets {
+		if b.Update() {
+			liveBullets = append(liveBullets, b)
+		}
+	}
+	g.bullets = liveBullets
+	// Particles.
+	g.particles.Update()
+
+	// ---- Handle state-specific updates ----
 	switch g.state {
 	case StateTitleScreen:
 		g.updateTitle()
@@ -78,6 +95,19 @@ func (g *Game) Update() error {
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.Black)
 
+	// ---- Draw things that are common to all states ----
+	// Asteroids.
+	for _, a := range g.asteroids {
+		a.Draw(screen, g.assets)
+	}
+	// Bullets.
+	for _, b := range g.bullets {
+		b.Draw(screen, g.assets)
+	}
+	// Particles.
+	g.particles.Draw(screen, g.assets.Debris)
+
+	// ---- Handle state specific drawing ----
 	switch g.state {
 	case StateTitleScreen:
 		g.drawTitle(screen)
@@ -110,7 +140,7 @@ func (g *Game) goToTitle() {
 func (g *Game) startGame() {
 	g.score = 0
 	g.lives = StartingLives
-	g.level = 0
+	g.level = 1
 	g.nextExtraLife = ExtraLifeInterval
 	g.fireCooldown = 0
 	g.ship = NewShip()
@@ -141,7 +171,7 @@ func (g *Game) goPlayerDead() {
 	g.state = StatePlayerDead
 	g.pauseTick = deadPauseTicks
 	if g.lives <= 1 {
-		g.particles.Explode(g.ship.Pos, 200, 80, 2.0) // bigger, longer when game over
+		g.particles.Explode(g.ship.Pos, 200, 80, 2.0) // bigger, slower, longer when game over
 	} else {
 		g.particles.Explode(g.ship.Pos, 100, 100, 0.75)
 	}
@@ -149,46 +179,29 @@ func (g *Game) goPlayerDead() {
 }
 
 func (g *Game) goGameOver() {
+	g.lives = 0
 	g.state = StateGameOver
 }
 
 // ---------- per-state updates ------------------------------------------------
 
 func (g *Game) updateTitle() {
-	for _, a := range g.asteroids {
-		a.Update()
-	}
-	if isJustPressed(ebiten.KeyEnter) {
+	if ebiten.IsKeyPressed(ebiten.KeyEnter) {
 		g.startGame()
 	}
 }
 
 func (g *Game) updatePlaying() {
 	// Ship movement and optional bullet spawn.
+	// todo: Ship set a "fire flag" bool instead of returning a Bullet
 	if newBullet := g.ship.Update(); newBullet != nil && g.fireCooldown == 0 {
 		g.bullets = append(g.bullets, newBullet)
 		g.fireCooldown = ShipFireCooldown
 	}
+	//todo: move this into Ship?
 	if g.fireCooldown > 0 {
 		g.fireCooldown--
 	}
-
-	// Bullets.
-	var liveBullets []*Bullet
-	for _, b := range g.bullets {
-		if b.Update() {
-			liveBullets = append(liveBullets, b)
-		}
-	}
-	g.bullets = liveBullets
-
-	// Asteroids.
-	for _, a := range g.asteroids {
-		a.Update()
-	}
-
-	// Particles.
-	g.particles.Update()
 
 	// Collision detection.
 	g.checkBulletAsteroidCollisions()
@@ -196,7 +209,7 @@ func (g *Game) updatePlaying() {
 		g.checkShipAsteroidCollision()
 	}
 
-	// Level complete when all asteroids are gone.
+	// Level complete when all asteroids and particles are gone.
 	if len(g.asteroids) == 0 && g.particles.Count() == 0 {
 		g.level++
 		g.goLevelClear()
@@ -204,12 +217,6 @@ func (g *Game) updatePlaying() {
 }
 
 func (g *Game) updatePlayerDead() {
-	g.particles.Update()
-	// Keep remaining asteroids moving during the pause.
-	for _, a := range g.asteroids {
-		a.Update()
-	}
-
 	g.pauseTick--
 	if g.pauseTick > 0 {
 		return
@@ -225,7 +232,6 @@ func (g *Game) updatePlayerDead() {
 }
 
 func (g *Game) updateLevelClear() {
-	g.particles.Update()
 	g.pauseTick--
 	if g.pauseTick <= 0 {
 		g.startLevel()
@@ -233,11 +239,10 @@ func (g *Game) updateLevelClear() {
 }
 
 func (g *Game) updateGameOver() {
-	g.particles.Update()
-	if isJustPressed(ebiten.KeyEnter) {
+	if ebiten.IsKeyPressed(ebiten.KeyEnter) {
 		g.startGame()
 	}
-	if isJustPressed(ebiten.KeyEscape) {
+	if ebiten.IsKeyPressed(ebiten.KeyEscape) {
 		g.goToTitle()
 	}
 }
@@ -293,29 +298,21 @@ func (g *Game) addScore(pts int) {
 
 // ---------- draw helpers -----------------------------------------------------
 
+// todo: move these into Draw()
 func (g *Game) drawTitle(screen *ebiten.Image) {
-	// Draw a handful of drifting asteroids for atmosphere.
-	for _, a := range g.asteroids {
-		a.Draw(screen, g.assets)
-	}
 	DrawTitleScreen(screen, g.assets)
 }
 
+// todo: move these into Draw()
 func (g *Game) drawPlaying(screen *ebiten.Image) {
-	for _, a := range g.asteroids {
-		a.Draw(screen, g.assets)
-	}
-	for _, b := range g.bullets {
-		b.Draw(screen, g.assets)
-	}
 	g.ship.Draw(screen, g.assets)
-	g.particles.Draw(screen, g.assets.Debris)
 	DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 }
 
+// todo: move these into Draw()
 func (g *Game) drawGameOver(screen *ebiten.Image) {
-	g.particles.Draw(screen, g.assets.Debris)
 	DrawGameOver(screen, g.assets, g.score)
+	DrawHUD(screen, g.assets, g.score, g.level, g.lives)
 }
 
 func particleCount(size AsteroidSize) int {

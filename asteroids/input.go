@@ -28,11 +28,6 @@ func updateInput() {
 	}
 }
 
-// isJustPressed returns true when k was up last tick and is down this tick.
-func isJustPressed(k ebiten.Key) bool {
-	return currKeys[k] && !prevKeys[k]
-}
-
 // watchedKeys is the set of keys we track for edge detection.
 var watchedKeys = []ebiten.Key{
 	ebiten.KeySpace,

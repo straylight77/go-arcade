@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"image/color"
-	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
@@ -18,34 +17,17 @@ const (
 func DrawHUD(screen *ebiten.Image, assets *Assets, score, level, lives int) {
 	white := color.White
 
-	// Score — top-left
-	text.Draw(screen, fmt.Sprintf("%07d", score), assets.FontMedium, hudPadding, 36, white)
+	// Level — top-left
+	text.Draw(screen, fmt.Sprintf("%2d", level), assets.FontMedium, hudPadding, 36, white)
 
-	// Level — top-centre
-	lvlStr := fmt.Sprintf("LEVEL %d", level)
-	bnd := text.BoundString(assets.FontMedium, lvlStr)
+	// Score — top-centre
+	scoreStr := fmt.Sprintf("%07d", score)
+	bnd := text.BoundString(assets.FontMedium, scoreStr)
 	cx := (ScreenWidth - bnd.Dx()) / 2
-	text.Draw(screen, lvlStr, assets.FontMedium, cx, 36, white)
+	text.Draw(screen, scoreStr, assets.FontMedium, cx, 36, white)
 
 	// Life icons — top-right row of small ship sprites
-	for i := range lives - 1 {
-		drawLifeIcon(screen, assets, ScreenWidth-hudPadding-i*(lifeIconSize*2+4))
-	}
-}
-
-// drawLifeIcon draws a tiny ship icon at the given x position.
-func drawLifeIcon(screen *ebiten.Image, assets *Assets, x int) {
-	sprite := assets.ShipOff
-	w, h := sprite.Bounds().Dx(), sprite.Bounds().Dy()
-
-	scale := float64(lifeIconSize*2) / float64(w)
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(-float64(w)/2, -float64(h)/2)
-	op.GeoM.Scale(scale, scale)
-	op.GeoM.Rotate(-math.Pi / 2) // Point upward (-π/2)
-	op.GeoM.Translate(float64(x), float64(hudPadding+lifeIconSize))
-	op.Filter = ebiten.FilterLinear
-	screen.DrawImage(sprite, op)
+	text.Draw(screen, fmt.Sprintf("%02d", lives-1), assets.FontMedium, ScreenWidth-hudPadding-60, 36, white)
 }
 
 // DrawCentredText draws text horizontally centred at vertical position y.
@@ -75,6 +57,6 @@ func DrawGameOver(screen *ebiten.Image, assets *Assets, score int) {
 
 // DrawLevelClear renders the brief level-clear banner.
 func DrawLevelClear(screen *ebiten.Image, assets *Assets, nextLevel int) {
-	DrawCentredText(screen, assets, fmt.Sprintf("LEVEL %d", nextLevel), ScreenHeight/2-30, true)
+	DrawCentredText(screen, assets, fmt.Sprintf("LEVEL %d", nextLevel), ScreenHeight/2-30, false)
 	DrawCentredText(screen, assets, "GET READY", ScreenHeight/2+30, false)
 }

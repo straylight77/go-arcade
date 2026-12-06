@@ -75,8 +75,10 @@ func (s *Ship) Update() *Bullet {
 		s.Invincible--
 	}
 
+	// --- Fire cooldown ---
+
 	// --- Fire ---
-	if isJustPressed(ebiten.KeySpace) {
+	if ebiten.IsKeyPressed(ebiten.KeySpace) {
 		tip := Vec2{
 			X: s.Pos.X + math.Cos(s.Angle)*float64(ShipSpriteW/2),
 			Y: s.Pos.Y + math.Sin(s.Angle)*float64(ShipSpriteW/2),
@@ -93,14 +95,14 @@ func (s *Ship) Draw(screen *ebiten.Image, assets *Assets) {
 		return
 	}
 	// Blink every 6 ticks while invincible.
-	if s.Invincible > 0 && (s.Invincible/6)%2 == 0 {
+	if s.Invincible > 0 && (s.Invincible/12)%2 == 0 {
 		return
 	}
 
 	// Choose thrust-on or thrust-off sprite.
 	thrusting := ebiten.IsKeyPressed(ebiten.KeyArrowUp) || ebiten.IsKeyPressed(ebiten.KeyW)
 	sprite := assets.ShipOff
-	if thrusting && (s.thrusterFrame/ThrusterFrameTicks)%2 == 0 {
+	if thrusting {
 		sprite = assets.ShipOn
 	}
 
