@@ -4,8 +4,6 @@ import (
 	"bytes"
 	_ "embed"
 	"image"
-	"image/color"
-	_ "image/jpeg"
 	_ "image/png"
 	"log"
 
@@ -44,8 +42,8 @@ var fontData []byte
 type Assets struct {
 	ShipOn        *ebiten.Image
 	ShipOff       *ebiten.Image
-	Bullet        *ebiten.Image // bullet1 — player shots
-	Debris        *ebiten.Image // bullet2 — explosion debris particles
+	Bullet        *ebiten.Image // bullet2 — player shots
+	Debris        *ebiten.Image // bullet1 — explosion debris particles
 	AsteroidLarge *ebiten.Image
 	AsteroidMed   *ebiten.Image
 	AsteroidSmall *ebiten.Image
@@ -60,13 +58,13 @@ type Assets struct {
 // so we key out near-black pixels before uploading to the GPU.
 func LoadAssets() *Assets {
 	a := &Assets{
-		ShipOn:        mustLoadKeyed(shipOnData),
-		ShipOff:       mustLoadKeyed(shipOffData),
-		Bullet:        mustLoadKeyed(bullet1Data),
-		Debris:        mustLoadKeyed(bullet2Data),
-		AsteroidLarge: mustLoadKeyed(asteroidLargeData),
-		AsteroidMed:   mustLoadKeyed(asteroidMedData),
-		AsteroidSmall: mustLoadKeyed(asteroidSmallData),
+		ShipOn:        mustLoadImage(shipOnData),
+		ShipOff:       mustLoadImage(shipOffData),
+		Bullet:        mustLoadImage(bullet2Data),
+		Debris:        mustLoadImage(bullet1Data),
+		AsteroidLarge: mustLoadImage(asteroidLargeData),
+		AsteroidMed:   mustLoadImage(asteroidMedData),
+		AsteroidSmall: mustLoadImage(asteroidSmallData),
 	}
 
 	tt, err := opentype.Parse(fontData)
@@ -81,33 +79,12 @@ func LoadAssets() *Assets {
 	return a
 }
 
-// mustLoadKeyed decodes image bytes and returns an ebiten.Image with near-black
-// pixels made transparent. All pixel work happens on a stdlib image.NRGBA so
-// we never call ebiten.Image.ReadPixels, which requires an active GPU context.
-func mustLoadKeyed(data []byte) *ebiten.Image {
+func mustLoadImage(data []byte) *ebiten.Image {
 	src, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		log.Fatal("decode image:", err)
 	}
-
-	bounds := src.Bounds()
-	dst := image.NewNRGBA(bounds)
-
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			r, g, b, _ := src.At(x, y).RGBA()
-			// RGBA() returns values in [0, 65535]; scale to [0, 255].
-			r8, g8, b8 := uint8(r>>8), uint8(g>>8), uint8(b>>8)
-			lum := (uint16(r8) + uint16(g8) + uint16(b8)) / 3
-			if lum < 30 {
-				dst.SetNRGBA(x, y, color.NRGBA{}) // fully transparent
-			} else {
-				dst.SetNRGBA(x, y, color.NRGBA{R: r8, G: g8, B: b8, A: 255})
-			}
-		}
-	}
-
-	return ebiten.NewImageFromImage(dst)
+	return ebiten.NewImageFromImage(src)
 }
 
 func mustNewFace(tt *opentype.Font, size float64) font.Face {

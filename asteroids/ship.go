@@ -65,8 +65,6 @@ func (s *Ship) Update() *Bullet {
 
 	// --- Position ---
 	s.Body.Tick()
-	//s.Pos.X = wrap(s.Pos.X+s.Vel.X, ScreenWidth)
-	//s.Pos.Y = wrap(s.Pos.Y+s.Vel.Y, ScreenHeight)
 
 	// --- Invincibility countdown ---
 	if s.Invincible > 0 {

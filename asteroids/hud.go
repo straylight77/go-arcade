@@ -42,9 +42,9 @@ func drawLifeIcon(screen *ebiten.Image, assets *Assets, x int) {
 	op := &ebiten.DrawImageOptions{}
 	op.GeoM.Translate(-float64(w)/2, -float64(h)/2)
 	op.GeoM.Scale(scale, scale)
-	// Point upward (-π/2)
-	op.GeoM.Rotate(-math.Pi / 2)
+	op.GeoM.Rotate(-math.Pi / 2) // Point upward (-π/2)
 	op.GeoM.Translate(float64(x), float64(hudPadding+lifeIconSize))
+	op.Filter = ebiten.FilterLinear
 	screen.DrawImage(sprite, op)
 }
 

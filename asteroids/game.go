@@ -12,6 +12,17 @@ const (
 	levelClearPauseTicks = 150
 )
 
+// GameState is the top-level state machine for the game loop.
+type GameState int
+
+const (
+	StateTitleScreen GameState = iota
+	StatePlaying
+	StatePlayerDead // brief pause before respawn
+	StateGameOver
+	StateLevelClear // brief fanfare before next level
+)
+
 // Game holds all mutable game state and implements ebiten.Game.
 type Game struct {
 	assets    *Assets
@@ -299,17 +310,6 @@ func (g *Game) drawPlaying(screen *ebiten.Image) {
 func (g *Game) drawGameOver(screen *ebiten.Image) {
 	g.particles.Draw(screen, g.assets.Debris)
 	DrawGameOver(screen, g.assets, g.score)
-}
-
-// ---------- geometry ---------------------------------------------------------
-
-// circles returns true when two circles overlap.
-func circles(posA Vec2, rA float64, posB Vec2, rB float64) bool {
-	dx := posA.X - posB.X
-	dy := posA.Y - posB.Y
-	dist2 := dx*dx + dy*dy
-	sum := rA + rB
-	return dist2 < sum*sum
 }
 
 func particleCount(size AsteroidSize) int {

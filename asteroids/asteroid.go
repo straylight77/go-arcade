@@ -7,14 +7,20 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
+// AsteroidSize distinguishes the three asteroid tiers.
+type AsteroidSize int
+
+const (
+	AsteroidLarge AsteroidSize = iota
+	AsteroidMedium
+	AsteroidSmall
+)
+
 // Asteroid is a tumbling space rock.
 type Asteroid struct {
-	Pos          Vec2
-	Vel          Vec2
-	Angle        float64 // current rotation angle (visual only)
-	RotateSpeed  float64 // radians per tick
-	Size         AsteroidSize
-	Radius       float64
+	Body
+	RotateSpeed float64 // radians per tick
+	Size        AsteroidSize
 }
 
 // NewAsteroid creates an asteroid of the given size at pos with a random
@@ -62,21 +68,14 @@ func SpawnLargeAsteroid() *Asteroid {
 
 // Update advances physics.
 func (a *Asteroid) Update() {
-	a.Pos.X = wrap(a.Pos.X+a.Vel.X, ScreenWidth)
-	a.Pos.Y = wrap(a.Pos.Y+a.Vel.Y, ScreenHeight)
+	a.Tick()
 	a.Angle += a.RotateSpeed
 }
 
 // Draw renders the asteroid sprite centred on its position.
 func (a *Asteroid) Draw(screen *ebiten.Image, assets *Assets) {
 	sprite := a.sprite(assets)
-	w, h := sprite.Bounds().Dx(), sprite.Bounds().Dy()
-
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(-float64(w)/2, -float64(h)/2)
-	op.GeoM.Rotate(a.Angle)
-	op.GeoM.Translate(a.Pos.X, a.Pos.Y)
-	screen.DrawImage(sprite, op)
+	a.DrawSprite(screen, sprite)
 }
 
 // Score returns the point value for destroying this asteroid.

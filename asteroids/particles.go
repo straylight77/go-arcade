@@ -10,11 +10,9 @@ import (
 // Particle is a single piece of debris from an explosion.
 // It is rendered using the debris sprite (bullet2) with fading alpha.
 type Particle struct {
-	Pos      Vec2
-	Vel      Vec2
+	Body
 	Lifetime int
 	MaxLife  int
-	angle    float64 // visual rotation of the sprite
 }
 
 // ParticleSystem manages a pool of active particles.
@@ -33,7 +31,6 @@ func (ps *ParticleSystem) Explode(pos Vec2, count int) {
 			Vel:      Vec2{math.Cos(angle) * speed, math.Sin(angle) * speed},
 			Lifetime: life,
 			MaxLife:  life,
-			angle:    rand.Float64() * math.Pi * 2,
 		})
 	}
 }
@@ -42,10 +39,8 @@ func (ps *ParticleSystem) Explode(pos Vec2, count int) {
 func (ps *ParticleSystem) Update() {
 	var live []*Particle
 	for _, p := range ps.particles {
-		p.Pos.X += p.Vel.X
-		p.Pos.Y += p.Vel.Y
+		p.Tick()
 		p.Vel = p.Vel.Scale(0.95)
-		p.angle += 0.15
 		p.Lifetime--
 		if p.Lifetime > 0 {
 			live = append(live, p)
@@ -60,17 +55,9 @@ func (ps *ParticleSystem) Draw(screen *ebiten.Image, assets *ebiten.Image) {
 		return
 	}
 
-	w, h := assets.Bounds().Dx(), assets.Bounds().Dy()
-	hw, hh := float64(w)/2, float64(h)/2
-
 	for _, p := range ps.particles {
-		alpha := float32(p.Lifetime) / float32(p.MaxLife)
-
-		op := &ebiten.DrawImageOptions{}
-		op.GeoM.Translate(-hw, -hh)
-		op.GeoM.Rotate(p.angle)
-		op.GeoM.Translate(p.Pos.X, p.Pos.Y)
-		op.ColorScale.Scale(1, 1, 1, alpha)
-		screen.DrawImage(assets, op)
+		a := float32(p.Lifetime) / float32(p.MaxLife)
+		alpha := a * a // fade away smoothly
+		p.drawSprite(screen, assets, alpha)
 	}
 }
