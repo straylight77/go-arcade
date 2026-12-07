@@ -9,8 +9,7 @@ import (
 // Ship is the player-controlled spacecraft.
 type Ship struct {
 	Body
-	Invincible    int // countdown ticks of spawn-protection
-	thrusterFrame int // alternates for the thruster animation
+	Invincible int // countdown ticks of spawn-protection
 }
 
 // NewShip creates a ship centred on the screen.
@@ -56,16 +55,15 @@ func (s *Ship) Update() *Bullet {
 	if thrusting {
 		s.Vel.X += math.Cos(s.Angle) * ShipThrust
 		s.Vel.Y += math.Sin(s.Angle) * ShipThrust
-		s.thrusterFrame++
-	} else {
-		s.thrusterFrame = 0
 	}
 
 	// Clamp speed and apply drag.
 	if speed := s.Vel.Length(); speed > ShipMaxSpeed {
 		s.Vel = s.Vel.Normalize().Scale(ShipMaxSpeed)
 	}
-	s.Vel = s.Vel.Scale(ShipDrag)
+	if !thrusting {
+		s.Vel = s.Vel.Scale(ShipDrag)
+	}
 
 	// --- Position ---
 	s.Body.Tick()
@@ -74,8 +72,6 @@ func (s *Ship) Update() *Bullet {
 	if s.Invincible > 0 {
 		s.Invincible--
 	}
-
-	// --- Fire cooldown ---
 
 	// --- Fire ---
 	if ebiten.IsKeyPressed(ebiten.KeySpace) {

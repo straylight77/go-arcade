@@ -155,6 +155,7 @@ func (g *Game) startGame() {
 func (g *Game) startLevel() {
 	g.bullets = nil
 	count := BaseAsteroidCount + g.level
+	// count := min(4+2*(g.level-1), 11) // 4, 6, 8, 10, 11, 11, ...
 	g.asteroids = make([]*Asteroid, 0, count)
 	for range count {
 		g.asteroids = append(g.asteroids, SpawnLargeAsteroid())

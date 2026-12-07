@@ -141,13 +141,22 @@ func radiusForSize(s AsteroidSize) float64 {
 }
 
 func asteroidSpeed(s AsteroidSize) float64 {
+	// switch s {
+	// case AsteroidLarge:
+	// 	return rand.Float64()*1.0 + 0.8
+	// case AsteroidMedium:
+	// 	return rand.Float64()*1.5 + 1.2
+	// default:
+	// 	return rand.Float64()*2.0 + 1.8
+	// }
+
 	switch s {
-	case AsteroidLarge:
-		return rand.Float64()*1.0 + 0.8
-	case AsteroidMedium:
-		return rand.Float64()*1.5 + 1.2
-	default:
-		return rand.Float64()*2.0 + 1.8
+	case AsteroidLarge: // new wave: magnitude 8.5–22.6 units
+		return 0.86 + rand.Float64()*1.44 // 0.86–2.30
+	case AsteroidMedium: // split of large: parent + jitter, clamped
+		return 1.0 + rand.Float64()*2.15 // 1.0–3.15
+	default: // split of medium; can reach the 31-unit ceiling
+		return 1.5 + rand.Float64()*2.96 // 1.5–4.46
 	}
 }
 

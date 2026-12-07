@@ -5,10 +5,10 @@ const (
 	ScreenHeight = 600 //768
 
 	// Ship physics
-	ShipRotateSpeed = 0.065 // radians per tick
-	ShipThrust      = 0.08
+	ShipRotateSpeed = 0.0767 // radians per tick (≈180°/s)
+	ShipThrust      = 0.054  // 0.08
 	ShipMaxSpeed    = 7.0
-	ShipDrag        = 0.993
+	ShipDrag        = 0.996 // only apply drag when not thrusting
 
 	// Ship sprite dimensions (matches small_ship_*.png)
 	ShipSpriteW = 48
@@ -20,12 +20,11 @@ const (
 	// Ticks of invincibility after spawning
 	ShipInvincibleTicks = 180
 
-	// How long the thruster animation frame holds
-	ThrusterFrameTicks = 6
-
 	// Bullet
-	BulletSpeed    = 8.0
-	BulletLifetime = 55 // ticks
+	BulletSpeed      = 6.41  // px/tick — arcade: 63 units/update ≈ ship top speed
+	BulletMaxSpeed   = 11.29 // px/tick — arcade: ±111 per-axis cap after adding ship velocity
+	BulletLifetime   = 69    // ticks   — arcade: 18 steps × every 4th update ≈ 1.15 s
+	MaxPlayerBullets = 4     // arcade: 4 shot slots
 
 	// Asteroid radii — used for collision and spawn logic
 	AsteroidRadiusLarge  = 36.0
