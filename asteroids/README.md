@@ -1,7 +1,12 @@
-# Asteroids in Go
+# Asteroids
 
-A faithful arcade Asteroids clone built with [Ebiten](https://ebitengine.org/).  
-All assets (sprites + font) are embedded into the binary — no extra files needed at runtime.
+A faithful arcade-style [Asteroids](https://en.wikipedia.org/wiki/Asteroids_(video_game)) clone
+built with [Ebiten](https://ebitengine.org/).
+
+Vector-style gameplay with ship inertia, screen-edge wrapping, split-on-hit
+asteroids, particle explosions, and a level-based difficulty curve. All sprites
+and the font are embedded into the binary at compile time — no loose files
+needed at runtime.
 
 ## Controls
 
@@ -22,14 +27,28 @@ All assets (sprites + font) are embedded into the binary — no extra files need
 | Medium asteroid | 50 |
 | Small asteroid | 100 |
 
-A **bonus life** is awarded every **10,000 points**.  
-Difficulty increases each level — one extra large asteroid per level.
+A **bonus life** is awarded every **10,000 points**, starting with 3 lives.
+
+Difficulty ramps up each level — more large asteroids spawn as the level
+number climbs, and they split into medium then small fragments as you shoot them.
+
+## How it plays
+
+The game runs through a simple state machine:
+
+```
+Title Screen → Playing → Level Clear → Playing → ...
+                ↓
+             Player Dead (brief pause, respawn with invincibility)
+                ↓
+             Game Over → Title Screen
+```
 
 ## Building
 
 ### Prerequisites
 
-Install Go 1.22+ from https://go.dev/dl/
+Install Go from https://go.dev/dl/ (this module targets Go 1.27 — see `go.mod`).
 
 **Linux only** — install Ebiten's system dependencies:
 
@@ -48,8 +67,7 @@ macOS and Windows require no extra dependencies.
 ### First-time setup
 
 ```bash
-# Download dependencies and generate go.sum
-go mod tidy
+go mod tidy   # download dependencies and generate go.sum
 ```
 
 ### Run directly
@@ -75,13 +93,14 @@ go build -ldflags="-H windowsgui" -o asteroids.exe .
 asteroids/
 ├── main.go        # Entry point — window setup, run loop
 ├── game.go        # Game struct (ebiten.Game), state machine, collision
-├── ship.go        # Player ship entity
+├── ship.go        # Player ship entity — thrust, rotation, firing
 ├── bullet.go      # Bullet entity
 ├── asteroid.go    # Asteroid entity — size tiers, physics, split logic
+├── body.go        # Shared Body struct — movement, screen-edge wrapping
 ├── particles.go   # Particle explosion system
-├── hud.go         # Score, lives, and level overlay
-├── input.go       # Edge-triggered key detection helpers
-├── constants.go   # Shared constants, Vec2 math, game-state enum
+├── hud.go         # Score, lives, and level overlays
+├── vec.go         # Vec2 math helpers
+├── constants.go   # Shared constants and game-state tuning values
 ├── assets.go      # Embedded asset loading (go:embed, images + font)
 ├── go.mod
 └── assets/        # Embedded at compile time — must stay alongside source
@@ -94,3 +113,11 @@ asteroids/
     ├── asteroid1_small.png
     └── HyperspaceBold.ttf
 ```
+
+## Tuning
+
+Nearly every gameplay value — thrust, drag, rotation speed, bullet velocity
+and lifetime, spawn counts, score thresholds — lives in `constants.go`.
+The constants carry comments referencing original arcade values where the
+numbers were modeled on them, so it's a good place to start if you want to
+tweak how the game feels.
