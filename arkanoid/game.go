@@ -18,12 +18,16 @@ const (
 )
 
 type Game struct {
-	Paddle Paddle
+	paddle *Paddle
+	ball   *Ball
+	debug  bool
 }
 
 func NewGame() *Game {
+	p := NewPaddle()
 	g := &Game{
-		Paddle: *NewPaddle(),
+		paddle: p,
+		ball:   NewBall(p),
 	}
 	return g
 }
@@ -36,11 +40,16 @@ func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
 		return ebiten.Termination
 	}
-	g.Paddle.Update()
+	if inpututil.IsKeyJustPressed(ebiten.KeyF1) {
+		g.debug = !g.debug
+	}
+	g.paddle.Update()
+	g.ball.Update(g.paddle)
 	return nil
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.Black)
-	g.Paddle.Draw(screen)
+	g.ball.Draw(screen, g.debug)
+	g.paddle.Draw(screen, g.debug)
 }

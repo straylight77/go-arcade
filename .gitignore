@@ -1,5 +1,6 @@
 # Compiled game binary
 asteroids/asteroids
+arkanoid/arkanoid
 
 # Go test binaries
 *.test

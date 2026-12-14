@@ -33,8 +33,11 @@ func (p *Paddle) Update() {
 	if ebiten.IsKeyPressed(ebiten.KeyRight) || ebiten.IsKeyPressed(ebiten.KeyD) {
 		p.X += PaddleSpeed
 	}
+	p.clamp()
+}
 
-	// clamp keeps the paddle fully on screen.
+// clamp keeps the paddle fully on screen.
+func (p *Paddle) clamp() {
 	if p.X < 0 {
 		p.X = 0
 	}
@@ -43,14 +46,22 @@ func (p *Paddle) Update() {
 	}
 }
 
-func (p *Paddle) Draw(screen *ebiten.Image) {
-	const thickness = 2 // px
+func (p *Paddle) dimensions() (float32, float32, float32, float32) {
+	return float32(p.X), float32(PaddleY), float32(p.Width), float32(PaddleHeight)
+}
 
-	x, y, w, h := float32(p.X), float32(PaddleY), float32(p.Width), float32(PaddleHeight)
+func (p *Paddle) Draw(screen *ebiten.Image, debug bool) {
+	x, y, w, h := p.dimensions()
+	clr := color.RGBA{R: 60, G: 60, B: 80, A: 255}
+	vector.FillRect(screen, x, y, w, h, clr, false)
 
-	vector.FillRect(screen, x, y, w, h,
-		color.RGBA{R: 60, G: 60, B: 80, A: 255}, false)
+	if debug {
+		p.drawHitbox(screen)
+	}
+}
 
-	vector.StrokeRect(screen, x, y, w, h,
-		thickness, color.RGBA{R: 120, G: 220, B: 255, A: 255}, false)
+func (p *Paddle) drawHitbox(screen *ebiten.Image) {
+	x, y, w, h := p.dimensions()
+	clr := color.RGBA{R: 120, G: 220, B: 255, A: 255}
+	vector.StrokeRect(screen, x, y, w, h, 1, clr, false)
 }
